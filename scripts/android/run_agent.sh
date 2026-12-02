@@ -52,7 +52,10 @@ adb shell settings put system font_scale "${FONT_SCALE:-1.0}"
 [ "${THEME:-light}" = dark ] && adb shell cmd uimode night yes
 adb emu geo fix "${GEO#*,}" "${GEO%,*}" >/dev/null 2>&1   # longitude first
 adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-adb logcat -c; sleep 5
+adb logcat -c
+# Device log kept with the results (encrypted): shows app crashes and why the emulator died
+adb logcat -v time > "results/$PERSONA/logcat.txt" 2>&1 &
+sleep 5
 # 4. Optional screen recording, kept in results/ (encrypted like the rest)
 REC=""
 if [ "${RECORD_VIDEO:-false}" = true ]; then
