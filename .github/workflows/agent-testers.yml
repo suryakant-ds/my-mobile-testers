@@ -31,10 +31,10 @@ on:
         default: "app-dev-release-test-2.apk"
       ios_build:
         description: "Custom iOS build command or prebuilt download (optional, then set ios_app_path). A device .ipa is converted for the Simulator"
-        default: 'gh release download poochcare-apk-v2 --repo "$GITHUB_REPOSITORY" --pattern poochcare_test_2.ipa --dir . --clobber'
+        default: 'gh release download poochcare-apk-v2 --repo "$GITHUB_REPOSITORY" --pattern PoochCare-sim.zip --dir . --clobber'
       ios_app_path:
         description: Path of the app produced by ios_build (Simulator .app, .ipa, or .zip / .tar.gz of a .app)
-        default: "poochcare_test_2.ipa"
+        default: "PoochCare-sim.zip"
       build_args:
         description: "Extra arguments for the automatic build, both platforms: --dart-define=API_URL=https://... for Flutter, Gradle and xcodebuild arguments for the others. Public on a public repo: put keys in the BUILD_ARGS secret"
         default: ""
