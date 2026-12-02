@@ -6,6 +6,30 @@
 set -uo pipefail
 adb wait-for-device
 mkdir -p "results/$PERSONA"
+
+# Monitor emulator health during the test
+DIAG_LOG="results/$PERSONA/emulator-diagnostics.log"
+DIAG_STOP="/tmp/stop-diagnostics-${PERSONA}-$$"
+rm -f "$DIAG_STOP"
+(
+  while [ ! -f "$DIAG_STOP" ]; do
+    {
+      echo
+      echo "========== $(date -u '+%Y-%m-%d %H:%M:%S UTC') =========="
+      echo "--- Memory ---"
+      free -h
+      echo "--- Emulator process ---"
+      ps -eo pid,ppid,%mem,rss,comm,args | grep -E '[q]emu-system|[e]mulator' || true
+      echo "--- ADB ---"
+      adb devices -l 2>&1 || true
+      echo "--- Boot status ---"
+      timeout 5 adb shell getprop sys.boot_completed 2>&1 || true
+    } >> "$DIAG_LOG" 2>&1
+    sleep 15
+  done
+) &
+
+DIAG_PID=$!
 # 1. Blocked hosts must not resolve to a real IP from inside the emulator
 for h in $BLOCK_HOSTS; do
   ip=$(adb shell ping -c 1 -W 2 "$h" 2>&1 | head -1 | grep -oE '\(([0-9]{1,3}\.){3}[0-9]{1,3}\)' | tr -d '()')
@@ -52,6 +76,12 @@ claude -p "Read $BRIEF and personas.json, then do the mission until the final re
   --allowedTools "Bash(adb:*),Bash(python3 scripts/android/screen.py:*),Bash(python3 scripts/android/type.py:*),Bash(sleep:*),Bash(ls:*),Bash(cat:*),Bash(mkdir:*),Read,Write,Edit" \
   > results/agent-output.json 2> results/agent-errors.txt
 CODE=$?
+
+touch "$DIAG_STOP"
+kill "$DIAG_PID" 2>/dev/null || true
+wait "$DIAG_PID" 2>/dev/null || true
+rm -f "$DIAG_STOP"
+
 python3 scripts/agent_status.py results/agent-output.json results/agent-errors.txt "$PERSONA" || true
 if [ -n "$REC" ]; then
   touch /tmp/stop-rec; adb shell pkill -INT screenrecord; sleep 4; kill "$REC" 2>/dev/null
