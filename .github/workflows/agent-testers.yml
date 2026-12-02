@@ -270,7 +270,20 @@ jobs:
           EMULATOR_OPTIONS: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -dns-server 127.0.0.1 -feature -Vulkan
         with:
           api-level: ${{ matrix.api }}
-          target: google_apis
+          # Plain Android image (no Google apps), was google_apis. Changed 2026-12-02:
+          # with google_apis the emulator froze (adb lost, then process gone) 1-3 min
+          # into every PoochCare run, on API 30, 34 and 35. Each freeze came while
+          # Google Play services, YouTube Music and Messaging were busy in the
+          # background (check-ins, model downloads, frames at 1.4-3 s) on a
+          # 2-core emulator with software GPU. Not memory (9.7 GiB available),
+          # not a crash (no segfault, no crash dump), not Vulkan (already off).
+          # See runs 46885359518, 46894483430, 46910780559.
+
+          # target: google_apis
+
+          # Trade-off: no Google Play services, so Google sign-in and push
+          # notifications cannot be tested. Back to google_apis to test them.
+          target: default
           # old
           arch: x86_64
           # New
