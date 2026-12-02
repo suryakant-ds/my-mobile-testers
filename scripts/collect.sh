@@ -1,13 +1,22 @@
 #!/usr/bin/env bash
-# Run on YOUR machine: downloads every encrypted artifact of a run and decrypts it.
-# Usage: bash scripts/collect.sh <run_id> [private_key.pem] [out_dir]
+# Run on YOUR machine: downloads the encrypted artifacts of a run and decrypts them.
+# Usage: bash scripts/collect.sh <run_id> [--all] [private_key.pem] [out_dir]
+#   default: results-* (reports, screenshots, logs) and build-log-* only
+#   --all:   every artifact, also app-android / app-ios (the encrypted apps, hundreds of MB)
 # Default key: the one setup.sh created in ~/.mobile-agent-testers/
 set -euo pipefail
+ALL=false; ARGS=()
+for a in "$@"; do if [ "$a" = --all ]; then ALL=true; else ARGS+=("$a"); fi; done
+set -- "${ARGS[@]}"
 RUN=$1
 REPO=$(gh repo view --json nameWithOwner -q .nameWithOwner)
 PRIV=${2:-$HOME/.mobile-agent-testers/${REPO//\//_}.pem}; OUT=${3:-runs/$1}
 mkdir -p "$OUT/enc"
-gh run download "$RUN" -D "$OUT/enc"
+if [ "$ALL" = true ]; then
+  gh run download "$RUN" -D "$OUT/enc"
+else
+  gh run download "$RUN" -D "$OUT/enc" -p 'results-*' -p 'build-log-*'
+fi
 for key in "$OUT"/enc/*/*.key.bin; do
   name=$(basename "$key" .key.bin); dir=$(dirname "$key")
   pass=$(openssl pkeyutl -decrypt -inkey "$PRIV" -pkeyopt rsa_padding_mode:oaep -in "$key")

@@ -10,7 +10,7 @@ mkdir -p "results/$PERSONA"
 # Monitor emulator health during the test
 DIAG_LOG="results/$PERSONA/emulator-diagnostics.log"
 DIAG_STOP="/tmp/stop-diagnostics-${PERSONA}-$$"
-rm -f "$DIAG_STOP"
+rm -f "$DIAG_STOP" "$DIAG_STOP.dmesg"
 (
   while [ ! -f "$DIAG_STOP" ]; do
     {
@@ -24,6 +24,14 @@ rm -f "$DIAG_STOP"
       adb devices -l 2>&1 || true
       echo "--- Boot status ---"
       timeout 5 adb shell getprop sys.boot_completed 2>&1 || true
+      # Emulator process gone: the host kernel log says why (OOM kill, segfault...)
+      if ! pgrep -f qemu-system >/dev/null && [ ! -f "$DIAG_STOP.dmesg" ]; then
+        touch "$DIAG_STOP.dmesg"
+        echo "--- Emulator process gone: host kernel log ---"
+        sudo dmesg -T 2>&1 | tail -80
+        echo "--- Emulator crash reports ---"
+        ls -laR /tmp/android-runner 2>&1 | tail -30
+      fi
     } >> "$DIAG_LOG" 2>&1
     sleep 15
   done
@@ -72,18 +80,47 @@ if [ "${RECORD_VIDEO:-false}" = true ]; then
     done ) &
   REC=$!
 fi
-# 5. The agent: only the listed tools, nothing else (another model API if llm_base_url is set)
+# 5. Restart of a lost emulator (scripts/agent_loop.sh calls it). Same AVD
+# ("test", made by android-emulator-runner) and options as the workflow: the
+# app and its data stay on the AVD disk. The emulator's own output goes to
+# emulator-restart.log, so a second crash shows its reason there.
+EMU_OPTIONS=${EMULATOR_OPTIONS:--no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -dns-server 127.0.0.1 -feature -Vulkan}
+recover_emulator() {
+  local i booted=""
+  pkill -9 -f qemu-system 2>/dev/null; sleep 2
+  adb kill-server >/dev/null 2>&1; adb start-server >/dev/null 2>&1
+  rm -f "$DIAG_STOP.dmesg"   # dump the kernel log again if it dies again
+  # shellcheck disable=SC2086
+  nohup "$ANDROID_HOME/emulator/emulator" -port 5554 -avd test $EMU_OPTIONS \
+    >> "results/$PERSONA/emulator-restart.log" 2>&1 &
+  timeout 300 adb wait-for-device || return 1
+  for i in $(seq 1 100); do
+    [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && { booted=1; break; }; sleep 3
+  done
+  [ -n "$booted" ] || return 1
+  for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $k 0; done
+  adb shell settings put system font_scale "${FONT_SCALE:-1.0}"
+  [ "${THEME:-light}" = dark ] && adb shell cmd uimode night yes
+  adb emu geo fix "${GEO#*,}" "${GEO%,*}" >/dev/null 2>&1
+  adb shell input keyevent 82 >/dev/null 2>&1   # unlock
+  adb shell pm path "$APP_ID" >/dev/null 2>&1 || adb install -r -g app.apk || return 1
+  adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  adb logcat -v time >> "results/$PERSONA/logcat.txt" 2>&1 &
+  sleep 5
+}
+# 6. The agent: only the listed tools, nothing else (another model API if llm_base_url is set)
 source scripts/llm_env.sh || exit 1
 source scripts/agent_loop.sh
-# Resumed until every journey has a final status (scripts/agent_loop.sh)
+# Resumed until every journey has a final status, emulator restarted if lost (scripts/agent_loop.sh)
 run_until_covered "Read $BRIEF and personas.json, then do the mission until the final report. PERSONA=$PERSONA PLATFORM=android APP_ID=$APP_ID. Device: ${DEVICE}, font scale x${FONT_SCALE:-1.0}, theme ${THEME:-light}, language $LOCALE. Report anything that does not fit this screen (cut text, off-screen buttons, broken layout)." \
   "Bash(adb:*),Bash(python3 scripts/android/screen.py:*),Bash(python3 scripts/android/type.py:*),Bash(sleep:*),Bash(ls:*),Bash(cat:*),Bash(mkdir:*),Read,Write,Edit" \
-  'adb get-state'
+  '[ "$(timeout 15 adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]' \
+  recover_emulator
 
 touch "$DIAG_STOP"
 kill "$DIAG_PID" 2>/dev/null || true
 wait "$DIAG_PID" 2>/dev/null || true
-rm -f "$DIAG_STOP"
+rm -f "$DIAG_STOP" "$DIAG_STOP.dmesg"
 
 python3 scripts/agent_status.py results/agent-output.json results/agent-errors.txt "$PERSONA" || true
 if [ -n "$REC" ]; then

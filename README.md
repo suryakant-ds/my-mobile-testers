@@ -48,11 +48,11 @@ Maestro or Appium run the tests you write. These agents look for what nobody tho
 
 Real runs on open-source apps, with nothing planted.
 
-| App | Phones | What the agents found | Time, model usage |
-|---|---|---|---|
-| [LocalSend](https://github.com/localsend/localsend) (Flutter, 100k stars) | 20: 10 Android, 10 iOS, 14 languages | 46 distinct bugs, 1 blocker: on an iPhone SE in Swedish at the largest text size, you can't send a text message at all | 69 min, $4.62 |
-| [AnkiDroid](https://github.com/ankidroid/Anki-Android) (Kotlin, 12k stars, release APK) | 10 Android | 43 distinct issues, among them answer buttons cut in half at 200% font and "Get started" left in English in three languages | under 10 min, $4.69 |
-| [Flutter's animations sample](https://github.com/flutter/packages/tree/main/packages/animations/example) | 1 Android, 1 iOS | The same typo, reported by both agents on their own, and an app that ignores dark mode | 19 min, $0.47 |
+| App                                                                                                      | Phones                               | What the agents found                                                                                                       | Time, model usage   |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| [LocalSend](https://github.com/localsend/localsend) (Flutter, 100k stars)                                | 20: 10 Android, 10 iOS, 14 languages | 46 distinct bugs, 1 blocker: on an iPhone SE in Swedish at the largest text size, you can't send a text message at all      | 69 min, $4.62       |
+| [AnkiDroid](https://github.com/ankidroid/Anki-Android) (Kotlin, 12k stars, release APK)                  | 10 Android                           | 43 distinct issues, among them answer buttons cut in half at 200% font and "Get started" left in English in three languages | under 10 min, $4.69 |
+| [Flutter's animations sample](https://github.com/flutter/packages/tree/main/packages/animations/example) | 1 Android, 1 iOS                     | The same typo, reported by both agents on their own, and an app that ignores dark mode                                      | 19 min, $0.47       |
 
 34 of LocalSend's 46 bugs had nothing to do with text size or accessibility: broken flows, silent failures, missing translations, tablet layouts. Screenshots, every finding and the commands to run them again: [docs/examples.md](docs/examples.md).
 
@@ -114,3 +114,7 @@ Would that help your team? [Answer three questions](https://github.com/pierridot
 [android-emulator-runner](https://github.com/ReactiveCircus/android-emulator-runner)
 
 Made by [@pierridotite](https://github.com/pierridotite) ([LinkedIn](https://www.linkedin.com/in/pierre-raffalli/)) · MIT license
+
+To Download
+bash scripts/collect.sh 46885359518 # reports screenshots and logs only (results-_, build-log-_)
+bash scripts/collect.sh 46885359518 --all # every artifact, including app-android and app-ios

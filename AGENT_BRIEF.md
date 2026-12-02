@@ -104,7 +104,12 @@ Test both authentication journeys. Do not stop after testing only one.
 - After a blocked journey, continue with other independent features and journeys.
 - Stop early only if:
   1. The app crashes twice and cannot be recovered.
-  2. The emulator or simulator becomes unusable.
+  2. The emulator or simulator becomes unusable (screenshots fail, the
+     device is missing from `adb devices`). Do not try to fix it yourself.
+     Write report.md and findings.json, keep every journey you have not
+     finished as `not_tested` (not `blocked`), and stop. The test runner
+     restarts the phone and resumes you. This is an infrastructure problem,
+     not an app issue: do not report it as an app bug.
   3. Continuing would risk real data, real payments, or external transactions.
 - If execution limits or infrastructure failures prevent completion, report
   exactly what remains untested. Never claim complete coverage.

@@ -266,6 +266,8 @@ jobs:
           BLOCK_HOSTS: ${{ inputs.block_hosts }}
           RECORD_VIDEO: ${{ inputs.record_video }}
           AGENT_TIME_BUDGET_MIN: ${{ inputs.agent_minutes }}
+          # same as emulator-options below: run_agent.sh restarts a lost emulator with them
+          EMULATOR_OPTIONS: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -dns-server 127.0.0.1 -feature -Vulkan
         with:
           api-level: ${{ matrix.api }}
           target: google_apis
