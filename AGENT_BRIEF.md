@@ -54,6 +54,15 @@ iOS
 - Use only safe test data and permitted test operations.
 - Write everything under `results/<persona>/`. Nothing else.
 
+## OTP Authentication (Development Environment)
+
+- The development environment accepts any valid email address or mobile number.
+- The OTP is always `1234`.
+- When the OTP verification screen appears, enter `1234`.
+- Complete the verification and continue testing.
+- Do not stop the journey or report OTP as a blocker.
+- Continue through all available onboarding and application flows.
+
 ## Testing duration and completion rules
 
 - THERE IS NO FIXED ACTION, EVENT, SCREENSHOT, OR INTERACTION BUDGET.
@@ -124,7 +133,6 @@ the resulting state.
 Where available, test:
 
 - Camera and photo access.
-- QR scanning.
 - Pet Scan and other scanning features.
 - Location permission and location-dependent journeys.
 - Notifications and permission prompts.
