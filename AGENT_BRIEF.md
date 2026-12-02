@@ -54,10 +54,37 @@ iOS
 - Use only safe test data and permitted test operations.
 - Write everything under `results/<persona>/`. Nothing else.
 
+## Authentication Testing
+
+Test both authentication journeys. Do not stop after testing only one.
+
+### Journey 1: Existing account login
+
+- Mobile number: `977331273`
+- OTP: `1234`
+- Complete login and verify that the user reaches the home screen.
+- Explore the available app features after login.
+
+### Journey 2: New account creation
+
+- Start a separate registration journey.
+- Use a new email address or mobile number.
+- OTP: `1234`
+- Complete onboarding and account creation.
+- Verify that the newly created user reaches the home screen.
+
+### Important
+
+- Test both journeys independently.
+- Do not reuse the existing account for the new-user registration test.
+- If one journey fails, continue testing other accessible journeys.
+- Record screenshots, errors and results for each journey.
+- Do not stop after completing only one journey.
+
 ## OTP Authentication (Development Environment)
 
 - The development environment accepts any valid email address or mobile number.
-- The OTP is always `1234`.
+- The OTP is always `1234`. for any journey.
 - When the OTP verification screen appears, enter `1234`.
 - Complete the verification and continue testing.
 - Do not stop the journey or report OTP as a blocker.

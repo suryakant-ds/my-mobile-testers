@@ -14,7 +14,8 @@ on:
         default: "anna"
       ios_personas:
         description: iOS personas from personas.json (comma-separated, all = every iOS persona, none = skip iOS)
-        default: "none"
+        # default: "clara,jonas,noah,yuki,amira"
+        default: "clara"
       app_dir:
         description: App folder (where package.json is)
         default: "."
