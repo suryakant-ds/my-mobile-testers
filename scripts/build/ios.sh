@@ -59,5 +59,9 @@ else build_args || exit 1; case "$FW" in
     [ -f Podfile ] && q pod install; [ -f ios/Podfile ] && (cd ios && q pod install); xcbuild . ;;
   *) echo "::error::Unknown framework $FW"; exit 1 ;;
 esac; fi
+# A prebuilt .ipa / .zip / .tar.gz: unpacked, and converted if it is a device build
+if [ -n "${OUT:-}" ] && [ -f "$OUT" ]; then
+  OUT=$(bash "$ROOT/scripts/ios/ipa_to_sim.sh" "$OUT" "${RUNNER_TEMP:-/tmp}/simapp" 2>>"$LOG" | tail -1) || fail
+fi
 [ -n "${OUT:-}" ] && [ -d "$OUT" ] || { echo "::error::No Simulator .app found after the $FW build"; exit 1; }
 tar czf "$ROOT/app-ios.tgz" -C "$(dirname "$OUT")" "$(basename "$OUT")"; echo "Simulator app ready ($FW)"

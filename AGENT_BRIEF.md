@@ -216,6 +216,19 @@ When `screen.py` ends with an `accessibility check` line:
 
 Maintain a journey checklist while testing.
 
+Save it as you go, not only at the end:
+
+- As soon as you have discovered the app's modules, write
+  `results/<persona>/findings.json` (format below) with every discovered
+  journey marked `not_tested`.
+- After each journey, update its status in that file with the Write tool.
+- The test runner reads this file. While any journey is `not_tested`, it
+  resumes you to continue. A journey you cannot finish must be marked
+  `blocked` or `failed` with a reason, never left `not_tested`.
+- If you are resumed, read `findings.json` and `report.md` first, keep the
+  screenshot numbering after the highest existing number, and do not repeat
+  journeys that are already completed.
+
 For every discovered journey, record one of these statuses:
 
 - COMPLETED: The journey was successfully completed and its result verified.
